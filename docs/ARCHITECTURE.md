@@ -21,7 +21,7 @@
 ## Shared contracts
 | Boundary | Signature | Rule |
 |---|---|---|
-| Damage | `world.damage(target, amount, src: DamageSource): number` | The **only** way to deal damage. It handles invulnerability, base protection, events, kills, XP and stats |
+| Damage | `world.damage(target, amount, src: DamageSource): number` | The **only** way to deal damage. It handles invulnerability, base protection, the difficulty multiplier (`world.difficulty`, from the `difficulty` registry key set in the Menu), events, kills, XP and stats |
 | Entity | `abstract class Entity extends Container { team, kind, hp, maxHp, radius, alive; tick(dt) }` | `dt` is in seconds. Heroes set `removeOnDeath=false` and respawn themselves |
 | Targeting | `world.findTarget(from, range, score?)`, `world.hostilesInRadius(team,x,y,r)` | Same rules for both teams |
 | Projectile | `new Projectile(world, ProjectileOpts)` | Self-registers. `pierce`/`homing` options |
