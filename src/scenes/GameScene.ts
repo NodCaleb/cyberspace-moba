@@ -71,6 +71,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private cleanup(): void {
+    delete (window as unknown as { __NB_QA__?: object }).__NB_QA__;
     this.pinput.destroy();
     this.world.dispose();
   }

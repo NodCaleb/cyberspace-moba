@@ -38,7 +38,8 @@ export class Arena {
     }
     this.grid = scene.add.tileSprite(VIEW.width / 2, VIEW.height / 2, VIEW.width, VIEW.height, 'gridtile').setAlpha(0.5).setDepth(0);
 
-    const g = scene.add.graphics().setDepth(1);
+    // Static layer is baked into a texture once; a live Graphics would be re-tessellated every frame.
+    const g = scene.make.graphics({}, false);
     // Arena floor panel.
     g.fillStyle(PALETTE.bg2, 0.55);
     g.fillRect(ARENA.left, ARENA.top, W, H);
@@ -170,6 +171,11 @@ export class Arena {
       g.lineBetween(ARENA.left - 6, y, ARENA.left + 4, y);
       g.lineBetween(ARENA.right - 4, y, ARENA.right + 6, y);
     }
+
+    if (scene.textures.exists('arena-static')) scene.textures.remove('arena-static');
+    g.generateTexture('arena-static', VIEW.width, VIEW.height);
+    g.destroy();
+    scene.add.image(0, 0, 'arena-static').setOrigin(0).setDepth(1);
 
     // Slow vertical scan sweep across the arena.
     if (scene.textures.exists('hline')) {

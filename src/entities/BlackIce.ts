@@ -110,11 +110,11 @@ export class BlackIce extends Entity {
       const w = this.world;
       const ex = this.x + Math.cos(angle) * cfg.range;
       const ey = this.y + Math.sin(angle) * cfg.range;
-      const line = new Phaser.Geom.Line(this.x, this.y, ex, ey);
       for (const e of w.hostilesOf(this.team)) {
-        const p = Phaser.Geom.Line.GetNearestPoint(line, new Phaser.Geom.Point(e.x, e.y));
-        const onSeg = Phaser.Math.Distance.Between(this.x, this.y, p.x, p.y) <= cfg.range;
-        if (onSeg && Phaser.Math.Distance.Between(p.x, p.y, e.x, e.y) <= cfg.width / 2 + e.radius) {
+        const dx = e.x - this.x, dy = e.y - this.y;
+        const along = dx * Math.cos(angle) + dy * Math.sin(angle);
+        const perp = Math.abs(-dx * Math.sin(angle) + dy * Math.cos(angle));
+        if (along >= 0 && along <= cfg.range + e.radius && perp <= cfg.width / 2 + e.radius) {
           w.damage(e, cfg.damage, { team: this.team, source: this, kind: 'hero', x: this.x, y: this.y });
         }
       }

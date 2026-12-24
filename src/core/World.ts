@@ -80,7 +80,8 @@ export class World {
 
   private checkEnd(): void {
     if (this.ended) return;
-    const victory = !this.enemyBase.alive;
+    // Simultaneous collapse (overtime tie) counts as defeat: the corporation holds.
+    const victory = !this.enemyBase.alive && this.allyBase.alive;
     const defeat = !this.allyBase.alive;
     if (!victory && !defeat) return;
     this.ended = true;
@@ -205,7 +206,7 @@ export class World {
   qaFinish(victory: boolean): void {
     const fw = victory ? this.enemyFirewall : this.allyFirewall;
     const base = victory ? this.enemyBase : this.allyBase;
-    const src: DamageSource = { team: victory ? 'ally' : 'enemy', source: null, kind: 'decay', x: base.x, y: base.y, byPlayer: victory };
+    const src: DamageSource = { team: victory ? 'ally' : 'enemy', source: null, kind: 'decay', x: base.x, y: base.y, byPlayer: false };
     this.kill(fw, src);
     this.kill(base, src);
   }

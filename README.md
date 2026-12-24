@@ -26,7 +26,7 @@ Requirements: Node 18+ (verified on Node 24.16 / npm 11.13) and a modern Chromiu
 | E | EMP Pulse: area damage + slow |
 | Space | Phase Shift: dash with brief invulnerability |
 | R | System Overload: ultimate storm at the cursor (unlocks at level 3) |
-| Esc | Pause / resume |
+| Esc (or P) | Pause / resume |
 | Enter | Start / restart |
 
 ## How to play
@@ -62,3 +62,31 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for contracts, [docs/REQUIREMEN
 
 - `window.__NB__` holds the Phaser.Game instance, for read-only inspection.
 - Open with `?qa=1` to expose `window.__NB_QA__.win()`, `.lose()`, `.killPlayer()` and `.xp(n)` for testing end states quickly. These hooks are inactive without the query parameter.
+
+## 60-second demo scenario
+
+1. **0:00** Run `npm run preview` (or `npm run dev`) and open the URL. Point out the animated grid, the narrative and the controls panel. Click **START BREACH**.
+2. **0:05** Walk through the HUD: gateway and mainframe integrity with `SHIELDED` tags, timer, objective, the integrity/RAM/XP panel, ability bar and stats.
+3. **0:10** Move with WASD while aiming with the mouse, and hold LMB to stream cyan packets. Meet the first wave in the lane as Daemons and ICE Sentinels clash.
+4. **0:20** Use **Q** Data Spike through a line of Sentinels, then **E** EMP Pulse on a cluster. Point out the damage numbers and fragmentation.
+5. **0:30** Black ICE engages. Show its telegraphed Ice Lance warning and dodge it with **Space** Phase Shift. Its state flips to RETREAT when it is low.
+6. **0:40** Press **Esc** to show the pause overlay, then resume.
+7. **0:45** Push the enemy firewall with your wave. The firewall prioritizes minions, so tank behind them. (For a fast demo, open `?qa=1` and run `__NB_QA__.xp(500)` in the console to reach level 4 and unlock **R**, then cast System Overload on the firewall.)
+8. **0:55** Show the end state: `__NB_QA__.win()` gives ACCESS GRANTED with stats. Press **Enter** to restart cleanly.
+
+## Feature status
+
+Implemented:
+- P0: everything listed in docs/REQUIREMENTS.md, including movement and aim, basic attack, abilities, AI hero, waves, bases, progression, HUD, victory/defeat and restart.
+- P1: third ability, firewall nodes with base shields, hero respawning, animated UI, particles, damage numbers, retreat AI, match stats, melee and ranged minion types.
+- P2: System Overload ultimate (level 3), Black ICE Frost Nova special, glitch effects, animated background, anti-stalemate overtime decay.
+
+Deferred or not implemented: difficulty selection, audio, multiple maps or heroes (out of scope by design).
+
+## Known limitations
+
+- Balance was tuned with a headless simulation (passive player loses around 4:30; active player wins around 3:55) plus short manual sessions, not extensive human playtesting.
+- Frame rate was measured at about 60 FPS in one Chromium browser at 1920x1080. Other machines are untested.
+- No audio.
+- The production bundle is about 1.3 MB because Phaser is bundled. It loads instantly offline from `dist/`.
+- Keyboard focus: click the game canvas if keys do not respond (for example, after switching windows).
