@@ -4,6 +4,7 @@ import { PALETTE } from '../config/palette';
 import { Ev } from '../core/events';
 import type { AbilityId, AbilityState } from '../core/types';
 import { Projectile } from '../entities/Projectile';
+import { lanceFlash, muzzleFlash, overloadMark, shockwave } from './AbilityFx';
 import type { Player } from '../entities/Player';
 
 interface AbilityDef {
@@ -36,16 +37,18 @@ const castDataSpike = (p: Player, aim: { x: number; y: number }): boolean => {
     pierce: true,
     byPlayer: true,
   });
+  lanceFlash(p.world.scene, p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 20, a, cfg.range, cfg.width, PALETTE.player);
+  muzzleFlash(p.world.scene, p.x + Math.cos(a) * 22, p.y + Math.sin(a) * 22, a, 0xffffff);
   p.world.fx.ring(p.x, p.y, 40, PALETTE.player, 200);
-  p.world.fx.shake(0.003, 90);
+  p.world.fx.shake(0.004, 90);
   return true;
 };
 
 const castEmp = (p: Player): boolean => {
   const cfg = ABILITIES.emp;
   const w = p.world;
+  shockwave(w.scene, p.x, p.y, cfg.radius, PALETTE.ability);
   w.fx.ring(p.x, p.y, cfg.radius, PALETTE.ability, 420, 5);
-  w.fx.ring(p.x, p.y, cfg.radius * 0.7, 0xffffff, 300, 2);
   w.fx.shake(0.005, 140);
   for (const e of w.hostilesInRadius(p.team, p.x, p.y, cfg.radius)) {
     w.damage(e, cfg.damage * p.abilityMult(), { team: p.team, source: p, kind: 'ability', x: p.x, y: p.y, byPlayer: true });
@@ -70,6 +73,8 @@ const castOverload = (p: Player, aim: { x: number; y: number }): boolean => {
   const ticks = 8;
   const perTick = (cfg.damage * p.abilityMult()) / ticks;
   const zone = w.fx.stormZone(cx, cy, cfg.radius, cfg.duration);
+  overloadMark(w.scene, cx, cy, cfg.radius, PALETTE.ability);
+  w.fx.lightning(p.x, p.y, cx, cy, PALETTE.ability);
   w.fx.shake(0.008, 250);
   w.scene.time.addEvent({
     delay: (cfg.duration * 1000) / ticks,
@@ -134,6 +139,7 @@ export class AbilitySystem {
       radius: 7,
       byPlayer: true,
     });
+    muzzleFlash(p.world.scene, p.x + Math.cos(a) * 24, p.y + Math.sin(a) * 24, a, PALETTE.player);
     p.recoil(a);
   }
 

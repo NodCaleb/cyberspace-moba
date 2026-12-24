@@ -18,6 +18,8 @@ export class PlayerInput {
   }
 
   private onKeyDown(ev: KeyboardEvent): void {
+    // Auto-repeat would re-trigger casts / spam "RECOMPILING" while a key is held.
+    if (ev.repeat) return;
     this.pressed.add(ev.code);
   }
 

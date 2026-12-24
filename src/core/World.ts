@@ -201,6 +201,15 @@ export class World {
     }
   }
 
+  /** QA helper: destroy a team's firewall and base immediately (enabled only with ?qa=1). */
+  qaFinish(victory: boolean): void {
+    const fw = victory ? this.enemyFirewall : this.allyFirewall;
+    const base = victory ? this.enemyBase : this.allyBase;
+    const src: DamageSource = { team: victory ? 'ally' : 'enemy', source: null, kind: 'decay', x: base.x, y: base.y, byPlayer: victory };
+    this.kill(fw, src);
+    this.kill(base, src);
+  }
+
   dispose(): void {
     this.bus.removeAllListeners();
     for (const p of this.projectiles) p.destroy();

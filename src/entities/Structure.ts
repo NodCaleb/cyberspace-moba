@@ -56,7 +56,7 @@ export class Structure extends Entity {
     }
     // Retarget each shot so programs are always preferred over heroes.
     if (this.cd > 0) return;
-    this.target = this.world.findTarget(this, cfg.range, (e, d) => d + (e.isHero ? 10000 : 0));
+    this.target = this.world.findTarget(this, cfg.range, (e, d) => (!e.visible ? Infinity : d + (e.isHero ? 10000 : 0)));
     if (!this.target) return;
     this.cd = cfg.interval;
     new Projectile(this.world, {

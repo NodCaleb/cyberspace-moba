@@ -30,12 +30,19 @@ export const PLAYER = {
   basicSpeed: 900,
   respawnTime: 5,
   hpRegen: 4,
+  // Seconds without damage before passive hp regen starts.
+  regenDelay: 4,
+  // Spawn protection after respawn (seconds).
+  respawnInvuln: 1.5,
+  // Gateway uplink: fast regen near the allied base.
+  uplink: { radius: 230, hpFracPerSec: 0.08, ramPerSec: 20 },
 } as const;
 
 export const ABILITIES = {
   dataSpike: { damage: 150, cooldown: 4, ram: 15, range: 600, speed: 1500, width: 26 },
   emp: { damage: 120, radius: 180, cooldown: 8, ram: 25, slowDuration: 2, slowFactor: 0.45 },
-  phase: { distance: 180, cooldown: 5, ram: 15, invulnTime: 0.25 },
+  // invulnTime: extra invulnerability after the dash ends; dashTime: dash travel duration.
+  phase: { distance: 180, cooldown: 5, ram: 15, invulnTime: 0.25, dashTime: 0.12, minDistance: 30 },
   overload: { damage: 350, duration: 2, radius: 200, cooldown: 25, ram: 50, castRange: 650, unlockLevel: 3 },
 } as const;
 
@@ -54,7 +61,7 @@ export const BLACK_ICE = {
   maxHp: 1500,
   speed: 205,
   radius: 22,
-  damage: 42,
+  damage: 50,
   interval: 0.75,
   range: 320,
   projectileSpeed: 750,
@@ -64,6 +71,23 @@ export const BLACK_ICE = {
   recoverHpFrac: 0.85,
   recoverRegen: 90,
   respawnTime: 12,
+  // Do not follow targets into an uncovered hostile tower unless their hp fraction is at or below this.
+  diveHpFrac: 0.25,
+  // Give up a chase after this many seconds out of range (target ignored briefly to avoid oscillation).
+  chaseGiveUp: 3.5,
+  // Close-range player abilities interrupt Black ICE for disruptStun seconds, at most once per disruptImmunity.
+  disruptStun: 0.35,
+  disruptImmunity: 2.5,
+  // Retreat always ends (switches to RECOVER) after this many seconds even if home was not reached.
+  retreatTimeout: 8,
+  // While RECOVERing and under fire, re-engage once hp fraction reaches this.
+  recoverFightFrac: 0.55,
+  // RECOVER never lasts longer than this (prevents turtling forever); exits if hp is above retreatHpFrac + 0.1.
+  recoverTimeout: 10,
+  // Heroes siege poorly: Black ICE basic attacks deal this fraction of damage to structures.
+  structureDamageMult: 0.3,
+  // Black ICE basic attacks deal this fraction of damage to programs (keeps passive-player losses slow).
+  programDamageMult: 0.7,
   // Telegraphed special: Ice Lance (line attack after wind-up).
   lance: { damage: 210, cooldown: 7, windup: 0.9, range: 560, width: 44 },
   // Telegraphed special: Frost Nova (circle after wind-up), stuns are avoided — slow only.
@@ -82,8 +106,8 @@ export const MINIONS = {
 } as const;
 
 export const STRUCTURES = {
-  firewall: { maxHp: 2600, damage: 110, interval: 1.0, range: 300, radius: 34, projectileSpeed: 800 },
-  base: { maxHp: 4200, damage: 90, interval: 1.1, range: 280, radius: 52, projectileSpeed: 800 },
+  firewall: { maxHp: 2100, damage: 110, interval: 1.0, range: 300, radius: 34, projectileSpeed: 800 },
+  base: { maxHp: 3000, damage: 90, interval: 1.1, range: 280, radius: 52, projectileSpeed: 800 },
   // Overtime: after this many seconds, every structure decays to prevent stalemates.
   overtimeStart: 330,
   overtimeDecayPerSec: 0.012,

@@ -58,6 +58,14 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.scene.launch('Hud');
+    if (new URLSearchParams(window.location.search).has('qa')) {
+      (window as unknown as { __NB_QA__: object }).__NB_QA__ = {
+        win: () => w.qaFinish(true),
+        lose: () => w.qaFinish(false),
+        killPlayer: () => w.damage(w.player, 99999, { team: 'enemy', source: null, kind: 'hero', x: w.player.x + 50, y: w.player.y }),
+        xp: (n: number) => w.player.gainXp(n),
+      };
+    }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup, this);
     this.cameras.main.fadeIn(400, 5, 8, 22);
   }

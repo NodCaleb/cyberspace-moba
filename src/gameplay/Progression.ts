@@ -5,12 +5,13 @@ export class Progression {
   xp = 0;
   level = 1;
 
-  /** Adds XP and returns number of levels gained. */
+  /** Adds XP (works while the player is dead) and returns number of levels gained. */
   gain(amount: number): number {
-    if (this.level >= PROGRESSION.maxLevel) return 0;
-    this.xp += amount;
+    if (this.level >= PROGRESSION.maxLevel || !(amount > 0)) return 0;
+    this.xp += Math.round(amount);
     let gained = 0;
-    while (this.level < PROGRESSION.maxLevel && this.xp >= PROGRESSION.thresholds[this.level]) {
+    const cap = Math.min(PROGRESSION.maxLevel, PROGRESSION.thresholds.length);
+    while (this.level < cap && this.xp >= PROGRESSION.thresholds[this.level]) {
       this.level++;
       gained++;
     }

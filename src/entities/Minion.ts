@@ -42,7 +42,11 @@ export class Minion extends Entity {
     return this.team === 'ally' ? PALETTE.ally : PALETTE.enemy;
   }
 
-  private score = (e: Entity, d: number): number => d + (e.isHero ? 140 : e.isStructure ? 60 : 0);
+  /** Programs first, then structures, then heroes. Shielded structures and hidden entities are ignored. */
+  private score = (e: Entity, d: number): number => {
+    if (!e.visible || e.isProtected()) return Infinity;
+    return d + (e.isHero ? 140 : e.isStructure ? 60 : 0);
+  };
 
   tick(dt: number): void {
     const w = this.world;
@@ -77,20 +81,31 @@ export class Minion extends Entity {
       this.facing = Phaser.Math.Angle.RotateTo(this.facing, a, dt * 6);
     }
 
-    // Separation from nearby allies.
+    // Separation: push apart from every nearby program (both teams) and heroes so units never stack.
     let sx = 0;
     let sy = 0;
     for (const o of w.entities) {
-      if (o === this || o.team !== this.team || !o.isMinion) continue;
+      if (o === this || !o.alive || !(o.isMinion || o.isHero)) continue;
       const dx = this.x - o.x;
       const dy = this.y - o.y;
+      const min = o.isMinion ? (o.team === this.team ? MINIONS.separation : this.radius + o.radius + 2) : this.radius + o.radius;
       const d2 = dx * dx + dy * dy;
-      const min = MINIONS.separation;
-      if (d2 > 0.01 && d2 < min * min) {
-        const d = Math.sqrt(d2);
-        sx += (dx / d) * (min - d);
-        sy += (dy / d) * (min - d);
+      if (d2 >= min * min) continue;
+      if (d2 < 0.01) {
+        // Exact overlap: deterministic nudge based on lane offset.
+        sy += this.laneOffset >= 0 ? min : -min;
+        continue;
       }
+      const d = Math.sqrt(d2);
+      const k = o.isHero ? 0.5 : 1;
+      sx += (dx / d) * (min - d) * k;
+      sy += (dy / d) * (min - d) * k;
+    }
+    const sepMax = 60;
+    const sl = Math.hypot(sx, sy);
+    if (sl > sepMax) {
+      sx = (sx / sl) * sepMax;
+      sy = (sy / sl) * sepMax;
     }
 
     this.x += (mx * speed + sx * 4) * dt;

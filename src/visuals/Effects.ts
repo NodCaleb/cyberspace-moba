@@ -13,15 +13,46 @@ export interface Telegraph {
 
 const MAX_NUMBERS = 50;
 
+/** Tiny free-list pool for frequently spawned display objects (avoids per-hit allocation). */
+class Pool<T extends Phaser.GameObjects.GameObject & { setActive(v: boolean): T; setVisible(v: boolean): T }> {
+  private free: T[] = [];
+  constructor(private make: () => T) {}
+  get(): T {
+    const o = this.free.pop() ?? this.make();
+    return o.setActive(true).setVisible(true);
+  }
+  release(o: T): void {
+    if (!o.scene) return; // destroyed with the scene
+    o.setActive(false).setVisible(false);
+    this.free.push(o);
+  }
+}
+
 /** Shared visual effects for one match. All objects are scene-owned and cleaned on shutdown. */
 export class Effects {
   private scene: Phaser.Scene;
   private sparks: Phaser.GameObjects.Particles.ParticleEmitter;
   private shards: Phaser.GameObjects.Particles.ParticleEmitter;
   private numbers = 0;
+  private glows: Pool<Phaser.GameObjects.Image>;
+  private texts: Pool<Phaser.GameObjects.Text>;
+  private glitchG: Phaser.GameObjects.Graphics;
+  private glitchT = 0;
+  private glitchX = 0;
+  private glitchY = 0;
+  private glitchSize = 0;
+  private glitchColor = 0xffffff;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.glows = new Pool(() => scene.add.image(0, 0, 'glow').setBlendMode('ADD'));
+    this.texts = new Pool(() =>
+      scene.add
+        .text(0, 0, '', { fontFamily: FONT, fontSize: '15px', fontStyle: 'bold', color: '#ffffff', stroke: '#050816', strokeThickness: 4 })
+        .setOrigin(0.5)
+        .setDepth(70),
+    );
+    this.glitchG = scene.add.graphics().setDepth(61).setBlendMode('ADD');
     this.sparks = scene.add.particles(0, 0, 'dot', {
       speed: { min: 60, max: 260 },
       lifespan: { min: 180, max: 420 },
@@ -43,13 +74,40 @@ export class Effects {
     this.shards.setDepth(59);
   }
 
-  update(_dt: number): void {}
+  update(dt: number): void {
+    // Digital glitch slices after a destruction (single Graphics, redrawn only while active).
+    if (this.glitchT <= 0) return;
+    this.glitchT -= dt;
+    const g = this.glitchG;
+    g.clear();
+    if (this.glitchT <= 0) return;
+    const s = this.glitchSize;
+    for (let i = 0; i < 5; i++) {
+      const w = s * (0.6 + Math.random() * 1.6);
+      const h = 2 + Math.random() * 4;
+      g.fillStyle(i % 2 ? this.glitchColor : 0xffffff, 0.25 + Math.random() * 0.45);
+      g.fillRect(this.glitchX - w / 2 + (Math.random() - 0.5) * s, this.glitchY + (Math.random() - 0.5) * s * 1.6, w, h);
+    }
+  }
+
+  /** Brief horizontal glitch slices around a point (visual only). */
+  glitch(x: number, y: number, size: number, color: number, duration = 0.25): void {
+    this.glitchX = x;
+    this.glitchY = y;
+    this.glitchSize = size;
+    this.glitchColor = color;
+    this.glitchT = duration;
+  }
+
+  private pulseGlow(x: number, y: number, color: number, from: number, to: number, duration: number, depth = 58, alpha = 1): void {
+    const glow = this.glows.get().setPosition(x, y).setTint(color).setScale(from).setAlpha(alpha).setDepth(depth);
+    this.scene.tweens.add({ targets: glow, scale: to, alpha: 0, duration, onComplete: () => this.glows.release(glow) });
+  }
 
   impact(x: number, y: number, color: number, scale = 1): void {
     this.sparks.setParticleTint(color);
     this.sparks.explode(Math.round(6 * scale), x, y);
-    const glow = this.scene.add.image(x, y, 'glow').setTint(color).setBlendMode('ADD').setScale(0.6 * scale).setDepth(58);
-    this.scene.tweens.add({ targets: glow, scale: 1.2 * scale, alpha: 0, duration: 200, onComplete: () => glow.destroy() });
+    this.pulseGlow(x, y, color, 0.6 * scale, 1.2 * scale, 200);
   }
 
   /** Digital fragmentation on destruction. */
@@ -59,6 +117,8 @@ export class Effects {
     this.sparks.setParticleTint(0xffffff);
     this.sparks.explode(8, x, y);
     this.ring(x, y, size * 2.4, color, 350);
+    this.pulseGlow(x, y, color, size / 20, size / 8, 320, 58, 0.9);
+    this.glitch(x, y, Math.max(24, size * 1.5), color, size > 30 ? 0.4 : 0.22);
   }
 
   ring(x: number, y: number, radius: number, color: number, duration = 400, width = 3): void {
@@ -104,41 +164,45 @@ export class Effects {
     if (this.numbers >= MAX_NUMBERS) return;
     this.numbers++;
     const dir = Phaser.Math.Angle.Between(fromX, fromY, x, y);
-    const t = this.scene.add
-      .text(x + Phaser.Math.Between(-8, 8), y - 18, String(amount), {
-        fontFamily: FONT,
-        fontSize: big ? '22px' : '15px',
-        fontStyle: 'bold',
-        color,
-        stroke: '#050816',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(70);
+    const t = this.texts
+      .get()
+      .setText(String(amount))
+      .setPosition(x + Phaser.Math.Between(-8, 8), y - 18)
+      .setFontSize(big ? 24 : 16)
+      .setColor(color)
+      .setAlpha(1)
+      .setScale(big ? 1.5 : 1);
+    if (big) this.scene.tweens.add({ targets: t, scale: 1.15, duration: 140, ease: 'Back.easeOut' });
     this.scene.tweens.add({
       targets: t,
       x: t.x + Math.cos(dir) * 26,
       y: t.y - 34 + Math.sin(dir) * 10,
       alpha: 0,
-      scale: big ? 1.25 : 1,
       duration: big ? 900 : 650,
       ease: 'Cubic.easeOut',
       onComplete: () => {
-        t.destroy();
+        this.texts.release(t);
         this.numbers--;
       },
     });
   }
 
-  /** Small directional chevron showing where a hit came from. */
+  /** Directional damage feedback: arc + chevron on the side the hit came from. */
   hitDirection(x: number, y: number, fromX: number, fromY: number, radius: number, color: number): void {
     const a = Phaser.Math.Angle.Between(x, y, fromX, fromY);
-    const g = this.scene.add.graphics().setDepth(56).setBlendMode('ADD');
-    g.lineStyle(3, color, 0.9);
+    const g = this.scene.add.graphics({ x, y }).setDepth(56).setBlendMode('ADD').setRotation(a);
+    const r = radius + 8;
+    g.lineStyle(6, color, 0.25);
     g.beginPath();
-    g.arc(x, y, radius + 8, a - 0.45, a + 0.45);
+    g.arc(0, 0, r, -0.5, 0.5);
     g.strokePath();
-    this.scene.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
+    g.lineStyle(2.5, color, 1);
+    g.beginPath();
+    g.arc(0, 0, r, -0.45, 0.45);
+    g.strokePath();
+    g.fillStyle(color, 1);
+    g.fillTriangle(r + 4, -6, r + 14, 0, r + 4, 6);
+    this.scene.tweens.add({ targets: g, alpha: 0, scale: 1.12, duration: 260, onComplete: () => g.destroy() });
   }
 
   projectileVisual(style: ProjectileStyle, color: number, x: number, y: number, angle: number): ProjectileVisual {
@@ -226,8 +290,8 @@ export class Effects {
   }
 
   trailDot(x: number, y: number, color: number, scale = 1): void {
-    const img = this.scene.add.image(x, y, 'glow').setTint(color).setBlendMode('ADD').setScale(0.35 * scale).setAlpha(0.6).setDepth(18);
-    this.scene.tweens.add({ targets: img, alpha: 0, scale: 0.1, duration: 300, onComplete: () => img.destroy() });
+    const img = this.glows.get().setPosition(x, y).setTint(color).setScale(0.35 * scale).setAlpha(0.6).setDepth(18);
+    this.scene.tweens.add({ targets: img, alpha: 0, scale: 0.1, duration: 300, onComplete: () => this.glows.release(img) });
   }
 
   afterimage(x: number, y: number, rotation: number, color: number): void {

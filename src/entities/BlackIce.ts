@@ -90,7 +90,7 @@ export class BlackIce extends Entity {
       angle: this.facing,
       speed: BLACK_ICE.projectileSpeed,
       range: BLACK_ICE.range + 60,
-      damage: BLACK_ICE.damage,
+      damage: BLACK_ICE.damage * (t.isStructure ? BLACK_ICE.structureDamageMult : t.isMinion ? BLACK_ICE.programDamageMult : 1),
       team: this.team,
       source: this,
       kind: 'hero',
@@ -142,27 +142,36 @@ export class BlackIce extends Entity {
     });
   }
 
+  private castFire: (() => void) | null = null;
+
+  /** Commit to a wind-up. Resolution is driven by tick time (pauses with the match), not the scene clock. */
   private beginCast(windup: number, tele: Telegraph, fire: () => void): void {
     this.cancelCast();
     this.casting = windup;
     this.telegraph = tele;
-    this.world.scene.time.delayedCall(windup * 1000, () => {
-      if (this.telegraph !== tele) return;
-      this.telegraph = null;
-      tele.destroy();
-      this.casting = 0;
-      if (this.alive && !this.world.ended) fire();
-    });
+    this.castFire = fire;
   }
 
   cancelCast(): void {
     this.telegraph?.destroy();
     this.telegraph = null;
+    this.castFire = null;
     this.casting = 0;
   }
 
+  get isCasting(): boolean {
+    return this.casting > 0;
+  }
+
   updateCasting(dt: number): void {
-    if (this.casting > 0) this.casting = Math.max(0, this.casting - dt);
+    if (this.casting <= 0) return;
+    this.casting = Math.max(0, this.casting - dt);
+    if (this.casting > 0) return;
+    const fire = this.castFire;
+    this.telegraph?.destroy();
+    this.telegraph = null;
+    this.castFire = null;
+    if (fire && this.alive && !this.world.ended) fire();
   }
 
   onDamaged(_amount: number, src: DamageSource): void {

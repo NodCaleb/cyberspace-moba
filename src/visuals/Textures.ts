@@ -52,5 +52,47 @@ export function generateTextures(scene: Phaser.Scene): void {
   g.fillTriangle(6, 5, 46, 8, 6, 11);
   g.generateTexture('lance', 48, 16);
 
+  // Scanline tile (1 dark row every 4px) for CRT overlays.
+  g.clear();
+  g.fillStyle(0x000000, 1);
+  g.fillRect(0, 0, 4, 1);
+  g.fillStyle(0xffffff, 0.04);
+  g.fillRect(0, 2, 4, 1);
+  g.generateTexture('scanline', 4, 4);
+
+  // Lane flow chevron (tiles horizontally).
+  g.clear();
+  g.lineStyle(2, 0xffffff, 1);
+  g.beginPath();
+  g.moveTo(8, 4);
+  g.lineTo(20, 16);
+  g.lineTo(8, 28);
+  g.strokePath();
+  g.generateTexture('chevron', 64, 32);
+
+  // Thin horizontal glow line (scan sweep / glitch bars).
+  g.clear();
+  for (let y = 0; y < 16; y++) {
+    const a = Math.pow(1 - Math.abs(y - 7.5) / 8, 2.5);
+    g.fillStyle(0xffffff, a);
+    g.fillRect(0, y, 8, 1);
+  }
+  g.generateTexture('hline', 8, 16);
+
   g.destroy();
+
+  // Radial vignette (transparent centre → dark edges). Canvas gradient gives a smooth falloff.
+  if (!scene.textures.exists('vignette')) {
+    const tex = scene.textures.createCanvas('vignette', 256, 144);
+    if (tex) {
+      const ctx = tex.getContext();
+      const grd = ctx.createRadialGradient(128, 72, 30, 128, 72, 150);
+      grd.addColorStop(0, 'rgba(5,8,22,0)');
+      grd.addColorStop(0.55, 'rgba(5,8,22,0.15)');
+      grd.addColorStop(1, 'rgba(2,4,12,0.92)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, 256, 144);
+      tex.refresh();
+    }
+  }
 }
