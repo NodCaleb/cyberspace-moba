@@ -30,7 +30,12 @@ export class HudScene extends Phaser.Scene {
     });
     this.pauseLayer = this.add.container(0, 0, [shade, title, ...resume, ...abort]).setDepth(100).setVisible(false);
 
-    this.input.keyboard!.on('keydown-ESC', this.togglePause, this);
+    // DOM listener: Phaser ignores key events whose default was already prevented by the host page.
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) this.togglePause();
+    };
+    window.addEventListener('keydown', onKey);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
   }
 
   private button(x: number, y: number, label: string, cb: () => void): Phaser.GameObjects.GameObject[] {
@@ -44,7 +49,7 @@ export class HudScene extends Phaser.Scene {
 
   private togglePause(): void {
     const w = this.game_.world;
-    if (w.ended) return;
+    if (w.ended || !this.scene.isActive()) return;
     if (this.scene.isPaused('Game')) {
       this.scene.resume('Game');
       this.pauseLayer.setVisible(false);
