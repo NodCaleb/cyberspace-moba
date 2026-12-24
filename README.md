@@ -28,6 +28,7 @@ Requirements: Node 20.19+ or 22.12+ (required by Vite 7; verified on Node 24.16 
 | R | System Overload: ultimate storm at the cursor (unlocks at level 3) |
 | Esc (or P) | Pause / resume |
 | Enter (or click the button) | Start / restart |
+| Left / Right (menu) | Threat level: Script Kiddie / Netrunner / Blackout |
 
 ## How to play
 
@@ -79,9 +80,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for contracts, [docs/REQUIREMEN
 Implemented:
 - P0: everything listed in docs/REQUIREMENTS.md, including movement and aim, basic attack, abilities, AI hero, waves, bases, progression, HUD, victory/defeat and restart.
 - P1: third ability, firewall nodes with base shields, hero respawning, animated UI, particles, damage numbers, retreat AI, match stats, melee and ranged minion types.
-- P2: System Overload ultimate (level 3), Black ICE Frost Nova special, glitch effects, animated background, anti-stalemate overtime decay.
+- P2: difficulty selection (threat level scales damage dealt/taken: easy x0.7 incoming / x1.15 outgoing, hard x1.3 / x0.9), System Overload ultimate (level 3), Black ICE Frost Nova special, glitch effects, animated background, anti-stalemate overtime decay.
 
-Deferred or not implemented: difficulty selection, audio, multiple maps or heroes (out of scope by design).
+Deferred or not implemented: audio, multiple maps or heroes (out of scope by design).
 
 ## Known limitations
 

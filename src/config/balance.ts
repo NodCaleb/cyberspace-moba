@@ -112,3 +112,12 @@ export const STRUCTURES = {
   overtimeStart: 330,
   overtimeDecayPerSec: 0.012,
 } as const;
+
+// Difficulty scales damage at the single damage entry point (World.damage). Decay is unaffected.
+export type DifficultyId = 'easy' | 'normal' | 'hard';
+export const DIFFICULTY: Record<DifficultyId, { label: string; enemyDamage: number; allyDamage: number }> = {
+  easy: { label: 'SCRIPT KIDDIE', enemyDamage: 0.7, allyDamage: 1.15 },
+  normal: { label: 'NETRUNNER', enemyDamage: 1, allyDamage: 1 },
+  hard: { label: 'BLACKOUT', enemyDamage: 1.3, allyDamage: 0.9 },
+};
+export const DIFFICULTY_ORDER: DifficultyId[] = ['easy', 'normal', 'hard'];

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { VIEW } from '../config/balance';
+import { DIFFICULTY, DIFFICULTY_ORDER, VIEW, type DifficultyId } from '../config/balance';
 import { CSS, FONT, PALETTE } from '../config/palette';
 import { digitalBackdrop, glitchTitle, neonButton, neonPanel } from '../ui/screens';
 
@@ -39,9 +39,11 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setAlpha(0.7);
 
+    this.difficultySelector(cx, 622);
+
     // Controls panel (left).
-    const top = 640;
-    const ph = 360;
+    const top = 676;
+    const ph = 350;
     const lx = cx - 700;
     neonPanel(this, lx, top, 680, ph, PALETTE.player, 'CONTROLS');
     const controls: [string, string][] = [
@@ -96,6 +98,37 @@ export class MenuScene extends Phaser.Scene {
 
     this.input.keyboard!.once('keydown-ENTER', () => this.start());
     this.cameras.main.fadeIn(300, 5, 8, 22);
+  }
+
+  private difficultySelector(cx: number, y: number): void {
+    const colors: Record<DifficultyId, number> = { easy: PALETTE.ally, normal: PALETTE.player, hard: PALETTE.blackIce };
+    const w = 250;
+    const gap = 16;
+    this.add
+      .text(cx - (w * 3 + gap * 2) / 2 - 24, y, 'THREAT LEVEL', { fontFamily: FONT, fontSize: '18px', color: CSS.warning })
+      .setOrigin(1, 0.5);
+    const chips = DIFFICULTY_ORDER.map((id, i) => {
+      const x = cx + (i - 1) * (w + gap);
+      const bg = this.add.rectangle(x, y, w, 40, PALETTE.bg2, 0.9).setInteractive({ useHandCursor: true });
+      const label = this.add.text(x, y, DIFFICULTY[id].label, { fontFamily: FONT, fontSize: '18px', color: CSS.text }).setOrigin(0.5);
+      bg.on('pointerdown', () => select(id));
+      return { id, bg, label };
+    });
+    const select = (id: DifficultyId) => {
+      this.registry.set('difficulty', id);
+      for (const c of chips) {
+        const on = c.id === id;
+        c.bg.setStrokeStyle(on ? 2 : 1, colors[c.id], on ? 1 : 0.35).setFillStyle(on ? colors[c.id] : PALETTE.bg2, on ? 0.18 : 0.9);
+        c.label.setAlpha(on ? 1 : 0.55).setFontStyle(on ? 'bold' : 'normal');
+      }
+    };
+    select((this.registry.get('difficulty') as DifficultyId) ?? 'normal');
+    const step = (d: number) => {
+      const cur = DIFFICULTY_ORDER.indexOf((this.registry.get('difficulty') as DifficultyId) ?? 'normal');
+      select(DIFFICULTY_ORDER[Phaser.Math.Clamp(cur + d, 0, DIFFICULTY_ORDER.length - 1)]);
+    };
+    this.input.keyboard!.on('keydown-LEFT', () => step(-1));
+    this.input.keyboard!.on('keydown-RIGHT', () => step(1));
   }
 
   private start(): void {

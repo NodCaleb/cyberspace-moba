@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PROGRESSION, STRUCTURES } from '../config/balance';
+import { DIFFICULTY, PROGRESSION, STRUCTURES } from '../config/balance';
 import type { Entity } from '../entities/Entity';
 import type { Player } from '../entities/Player';
 import type { Projectile } from '../entities/Projectile';
@@ -26,6 +26,7 @@ export class World {
   allyFirewall!: Entity;
   enemyFirewall!: Entity;
   stats = { programsDestroyed: 0, blackIceKills: 0, playerDeaths: 0 };
+  difficulty: { enemyDamage: number; allyDamage: number } = DIFFICULTY.normal;
   private overtimeAnnounced = false;
 
   constructor(scene: Phaser.Scene) {
@@ -145,7 +146,8 @@ export class World {
       this.fx.shieldHit(target.x, target.y, target.radius, src.x, src.y);
       return 0;
     }
-    const applied = Math.min(target.hp, Math.max(0, Math.round(amount)));
+    const mult = src.kind === 'decay' ? 1 : src.team === 'enemy' ? this.difficulty.enemyDamage : this.difficulty.allyDamage;
+    const applied = Math.min(target.hp, Math.max(0, Math.round(amount * mult)));
     if (applied <= 0) return 0;
     target.hp -= applied;
     target.lastDamagedAt = this.time;

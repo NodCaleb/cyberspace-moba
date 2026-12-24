@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ABILITIES, LAYOUT } from '../config/balance';
+import { ABILITIES, DIFFICULTY, LAYOUT, type DifficultyId } from '../config/balance';
 import { CSS, PALETTE } from '../config/palette';
 import { Ev, type DamageEvent } from '../core/events';
 import { PlayerInput } from '../core/Input';
@@ -25,6 +25,7 @@ export class GameScene extends Phaser.Scene {
 
   create(): void {
     this.world = new World(this);
+    this.world.difficulty = DIFFICULTY[(this.registry.get('difficulty') as DifficultyId) ?? 'normal'] ?? DIFFICULTY.normal;
     const w = this.world;
     this.arena = new Arena(this);
     this.pinput = new PlayerInput(this);
