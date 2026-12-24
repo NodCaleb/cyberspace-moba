@@ -49,7 +49,7 @@ export const ABILITIES = {
 export const PROGRESSION = {
   maxLevel: 5,
   // Cumulative XP required to reach level index+1.
-  thresholds: [0, 100, 260, 480, 760],
+  thresholds: [0, 120, 300, 560, 900],
   perLevel: { maxHp: 120, basicDamage: 7, abilityDamageMult: 0.12, maxRam: 15 },
   rewards: { minion: 20, blackIce: 100, firewall: 150, base: 0 },
   // Fraction of XP granted when an ally (not the player) gets the kill near the player.
@@ -106,8 +106,8 @@ export const MINIONS = {
 } as const;
 
 export const STRUCTURES = {
-  firewall: { maxHp: 2100, damage: 110, interval: 1.0, range: 300, radius: 34, projectileSpeed: 800 },
-  base: { maxHp: 3000, damage: 90, interval: 1.1, range: 280, radius: 52, projectileSpeed: 800 },
+  firewall: { maxHp: 2800, damage: 110, interval: 1.0, range: 300, radius: 34, projectileSpeed: 800 },
+  base: { maxHp: 4000, damage: 90, interval: 1.1, range: 280, radius: 52, projectileSpeed: 800 },
   // Overtime: after this many seconds, every structure decays to prevent stalemates.
   overtimeStart: 330,
   overtimeDecayPerSec: 0.012,

@@ -10,10 +10,10 @@ You are a netrunner with an unauthorized connection to a corporate network. Brea
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + production build into dist/
-npm run preview    # serve dist/ locally (works offline after install/build)
+npm run preview    # serve dist/ at http://localhost:4173 (works offline after install/build)
 ```
 
-Requirements: Node 18+ (verified on Node 24.16 / npm 11.13) and a modern Chromium-based browser.
+Requirements: Node 20.19+ or 22.12+ (required by Vite 7; verified on Node 24.16 / npm 11.13) and a modern Chromium-based browser.
 
 ## Controls
 
@@ -27,7 +27,7 @@ Requirements: Node 18+ (verified on Node 24.16 / npm 11.13) and a modern Chromiu
 | Space | Phase Shift: dash with brief invulnerability |
 | R | System Overload: ultimate storm at the cursor (unlocks at level 3) |
 | Esc (or P) | Pause / resume |
-| Enter | Start / restart |
+| Enter (or click the button) | Start / restart |
 
 ## How to play
 
@@ -65,13 +65,13 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for contracts, [docs/REQUIREMEN
 
 ## 60-second demo scenario
 
-1. **0:00** Run `npm run preview` (or `npm run dev`) and open the URL. Point out the animated grid, the narrative and the controls panel. Click **START BREACH**.
+1. **0:00** Run `npm run preview` (or `npm run dev`) and open `http://localhost:4173/?qa=1` (`?qa=1` enables the console shortcuts used in steps 7-8). Point out the animated grid, the narrative and the controls panel. Click **START BREACH**.
 2. **0:05** Walk through the HUD: gateway and mainframe integrity with `SHIELDED` tags, timer, objective, the integrity/RAM/XP panel, ability bar and stats.
 3. **0:10** Move with WASD while aiming with the mouse, and hold LMB to stream cyan packets. Meet the first wave in the lane as Daemons and ICE Sentinels clash.
 4. **0:20** Use **Q** Data Spike through a line of Sentinels, then **E** EMP Pulse on a cluster. Point out the damage numbers and fragmentation.
 5. **0:30** Black ICE engages. Show its telegraphed Ice Lance warning and dodge it with **Space** Phase Shift. Its state flips to RETREAT when it is low.
 6. **0:40** Press **Esc** to show the pause overlay, then resume.
-7. **0:45** Push the enemy firewall with your wave. The firewall prioritizes minions, so tank behind them. (For a fast demo, open `?qa=1` and run `__NB_QA__.xp(500)` in the console to reach level 4 and unlock **R**, then cast System Overload on the firewall.)
+7. **0:45** Push the enemy firewall with your wave. The firewall prioritizes minions, so tank behind them. (For a fast demo, run `__NB_QA__.xp(600)` in the console to reach level 4 and unlock **R**, then cast System Overload on the firewall.)
 8. **0:55** Show the end state: `__NB_QA__.win()` gives ACCESS GRANTED with stats. Press **Enter** to restart cleanly.
 
 ## Feature status
@@ -85,7 +85,7 @@ Deferred or not implemented: difficulty selection, audio, multiple maps or heroe
 
 ## Known limitations
 
-- Balance was tuned with a headless simulation (passive player loses around 4:30; active player wins around 3:55) plus short manual sessions, not extensive human playtesting.
+- Balance was tuned with a headless simulation (passive player loses around 4:30) and an in-browser scripted bot with perfect aim (natural victory at 2:13, 0 deaths) plus short manual sessions, not extensive human playtesting.
 - Frame rate was measured at about 60 FPS in one Chromium browser at 1920x1080. Other machines are untested.
 - No audio.
 - The production bundle is about 1.3 MB because Phaser is bundled. It loads instantly offline from `dist/`.
